@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+
+{% block title %}Order Success - QuickBites{% endblock %}
+
+{% block content %}
+<section class="success-section">
+    <div class="container">
+        <div class="success-box">
+            <div class="success-icon">✓</div>
+            <h2>Order Placed Successfully!</h2>
+            <p>Thank you for your order. Your order ID is: <strong>{{ order.order_id }}</strong></p>
+            
+            <div class="order-details">
+                <h3>Order Details</h3>
+                <p><strong>Delivery Address:</strong> {{ order.delivery_address }}</p>
+                <p><strong>Phone:</strong> {{ order.phone }}</p>
+                <p><strong>Payment Method:</strong> {{ order.payment_method|upper }}</p>
+                <p><strong>Total Amount:</strong> NPR {{ order.total_amount }}</p>
+                
+                <!-- Show Map if GPS coordinates available -->
+                {% if order.latitude and order.longitude %}
+                <div style="margin-top: 20px;">
+                    <h4>📍 Delivery Location</h4>
+                    <div id="map" style="width: 100%; height: 300px; border-radius: 8px; margin-top: 10px;"></div>
+                    <p style="margin-top: 10px; font-size: 0.9rem; color: #666;">
+                        Coordinates: {{ order.latitude }}, {{ order.longitude }}
+                    </p>
+                </div>
+                {% endif %}
+                
+                <h4>Items:</h4>
+                <ul class="order-items-list">
+                    {% for item in order_items %}
+                    <li>{{ item.quantity }}x {{ item.food_item.name }} - NPR {{ item.get_total }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+            
+            <a href="{% url 'menu' %}" class="btn btn-primary">Continue Shopping</a>
+        </div>
+    </div>
+</section>
+
+{% if order.latitude and order.longitude %}
+<!-- Leaflet CSS (Free, no API key needed) -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+
+<!-- Leaflet JS -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Initialize map
+    const map = L.map('map').setView([{{ order.latitude }}, {{ order.longitude }}], 15);
+    
+    // Add OpenStreetMap tiles (free, no API key)
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '© OpenStreetMap contributors',
+        maxZoom: 19
+    }).addTo(map);
+    
+    // Add marker for delivery location
+    const marker = L.marker([{{ order.latitude }}, {{ order.longitude }}]).addTo(map);
+    marker.bindPopup('<b>📍 Delivery Location</b><br>{{ order.delivery_address|truncatewords:10 }}').openPopup();
+    
+    // Add circle to show delivery area
+    L.circle([{{ order.latitude }}, {{ order.longitude }}], {
+        color: '#ff6b6b',
+        fillColor: '#ff6b6b',
+        fillOpacity: 0.2,
+        radius: 200
+    }).addTo(map);
+});
+</script>
+{% endif %}
+{% endblock %}

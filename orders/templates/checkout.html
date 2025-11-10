@@ -1,0 +1,436 @@
+{% extends 'base.html' %}
+
+{% block title %}Checkout - QuickBites{% endblock %}
+
+{% block content %}
+<section class="checkout-section">
+  <div class="container">
+    <h2 style="margin-bottom:18px;">Checkout</h2>
+
+    <!-- Grid: left = order summary, right = delivery & payment -->
+    <div class="checkout-grid" style="display:grid; grid-template-columns: 1fr 420px; gap:28px; align-items:start;">
+      <!-- ORDER SUMMARY (left) -->
+      <aside class="summary-card" aria-labelledby="order-summary-title" style="background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)); border:1px solid rgba(255,255,255,0.04); border-radius:12px; padding:20px;">
+        <h3 id="order-summary-title" style="margin:0 0 14px;">Order Summary</h3>
+
+        <div class="cart-items-list" style="display:flex;flex-direction:column;gap:12px;">
+          {% if cart_items %}
+            {% for item in cart_items %}
+              <div class="cart-row" style="display:flex;align-items:center;gap:14px;padding:10px;border-radius:8px;background:rgba(255,255,255,0.01);">
+                <div class="cart-row-left" style="flex:1;min-width:0;">
+                  <div style="display:flex;align-items:center;gap:12px;">
+                    {% if item.image_url %}
+                      <img src="{{ item.image_url }}" alt="{{ item.name }}" style="width:64px;height:64px;object-fit:cover;border-radius:8px;flex-shrink:0;">
+                    {% endif %}
+                    <div style="min-width:0;">
+                      <div style="font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ item.name }}</div>
+                      {% if item.description %}
+                        <div style="font-size:0.9rem;color:var(--muted,#b8b8b8);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ item.description }}</div>
+                      {% endif %}
+                    </div>
+                  </div>
+                </div>
+
+                <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex-shrink:0;">
+                  <div style="font-weight:700;color:#ffb800;">NPR {{ item.price }}</div>
+                  <div style="color:var(--muted,#b8b8b8);font-size:0.95rem;">Qty: <strong style="color:#fff;">{{ item.quantity }}</strong></div>
+                  <div style="margin-top:6px;font-weight:800;color:#fff;">NPR {{ item.subtotal }}</div>
+
+                  <!-- Remove from cart form -->
+                  <form method="post" action="{% url 'remove_from_cart' %}" style="margin-top:8px;">
+                    {% csrf_token %}
+                    {# item.id is the key from session (string) so we pass it in the form #}
+                    <input type="hidden" name="food_id" value="{{ item.id }}">
+                    <button type="submit" class="btn btn-secondary" style="padding:6px 10px;border-radius:8px;margin-left:0;">
+                      Remove
+                    </button>
+                  </form>
+                </div>
+              </div>
+            {% endfor %}
+          {% else %}
+            <div style="padding:18px;color:#cfcfcf;">Your cart is empty.</div>
+          {% endif %}
+        </div>
+
+        <!-- Totals block -->
+        <div style="border-top:1px dashed rgba(255,255,255,0.04); margin-top:14px; padding-top:14px; display:flex;flex-direction:column;gap:8px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <div style="color:var(--muted,#b8b8b8);">Subtotal</div>
+            <div style="font-weight:700;color:#fff;">NPR {{ subtotal|default:total }}</div>
+          </div>
+
+          {% if delivery_fee %}
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <div style="color:var(--muted,#b8b8b8);">Delivery</div>
+            <div style="font-weight:700;color:#fff;">NPR {{ delivery_fee }}</div>
+          </div>
+          {% endif %}
+
+          {% if discount %}
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <div style="color:var(--muted,#b8b8b8);">Discount</div>
+            <div style="font-weight:700;color:#fff;">- NPR {{ discount }}</div>
+          </div>
+          {% endif %}
+
+          <div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid rgba(255,255,255,0.03); padding-top:12px;">
+            <div style="font-size:1.05rem;font-weight:800;color:#fff;">Total</div>
+            <div style="font-size:1.05rem;font-weight:900;color:#ffb800;">NPR {{ total }}</div>
+          </div>
+        </div>
+
+        <!-- Small note / checkout help -->
+        <div style="margin-top:14px;font-size:0.92rem;color:var(--muted,#b8b8b8);">
+          <p style="margin:0;">Need to change items? <a href="{% url 'menu' %}" style="color:#ffb800;text-decoration:none;">Return to menu</a></p>
+        </div>
+      </aside>
+
+      <!-- CHECKOUT FORM (right) -->
+      <aside class="form-card" style="background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)); border:1px solid rgba(255,255,255,0.04); border-radius:12px; padding:20px;">
+        <h3 style="margin:0 0 12px;">Delivery Details</h3>
+
+        <form method="post" id="checkoutForm" novalidate>
+          {% csrf_token %}
+
+          <div class="form-group" style="margin-bottom:12px;">
+            <label for="id_phone" style="display:block;font-weight:700;color:var(--muted,#ffb800);margin-bottom:6px;">Phone Number</label>
+            {{ form.phone }}
+            {% if form.phone.errors %}
+              <div class="error-message" style="color:#ffb800;margin-top:6px;">
+                {% for error in form.phone.errors %}
+                  <p style="margin:0;">{{ error }}</p>
+                {% endfor %}
+              </div>
+            {% endif %}
+          </div>
+
+          <div class="form-group" style="margin-bottom:12px;">
+            <label for="id_delivery_address" style="display:block;font-weight:700;color:var(--muted,#ffb800);margin-bottom:6px;">Delivery Address</label>
+            {{ form.delivery_address }}
+
+            <!-- GPS Location Button -->
+            <button type="button" id="getLocationBtn" class="btn btn-secondary" style="margin-top: 10px; width: 100%;">
+              📍 Use My Current Location
+            </button>
+
+            <!-- Location Status Message -->
+            <div id="locationStatus" style="margin-top: 10px; padding: 10px; border-radius: 6px; display: none;"></div>
+
+            <!-- Debug Info (shows GPS accuracy) -->
+            <div id="debugInfo" style="margin-top: 10px; padding: 10px; background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.03); border-radius: 6px; font-size: 0.85rem; display: none;">
+              <strong>📊 Location Info:</strong><br>
+              <span id="debugText"></span>
+            </div>
+
+            <!-- Mini Map Preview -->
+            <div id="mapPreview" style="width: 100%; height: 220px; border-radius: 8px; margin-top: 10px; display: none; border: 2px solid rgba(255,255,255,0.03);"></div>
+
+            <!-- Adjust Location Help -->
+            <div id="mapHelp" style="margin-top: 10px; padding: 10px; background: rgba(255, 184, 0, 0.04); border: 1px solid rgba(255,184,0,0.06); border-radius: 6px; display: none;">
+              <strong>💡 Tip:</strong> Drag the marker to correct the drop pin for accurate delivery.
+            </div>
+
+            {% if form.delivery_address.errors %}
+              <div class="error-message" style="color:#ffb800;margin-top:6px;">
+                {% for error in form.delivery_address.errors %}
+                  <p style="margin:0;">{{ error }}</p>
+                {% endfor %}
+              </div>
+            {% endif %}
+          </div>
+
+          <!-- Hidden GPS Fields: preserve rendering exactly so backend continues to receive them -->
+          {{ form.latitude }}
+          {{ form.longitude }}
+
+          <div class="form-group" style="margin-bottom:14px;">
+            <label style="display:block;font-weight:700;color:var(--muted,#ffb800);margin-bottom:8px;">Payment Method</label>
+            <div>
+              {% for choice in form.payment_method %}
+                <div style="margin-bottom:8px;">
+                  {{ choice }}
+                </div>
+              {% endfor %}
+            </div>
+            {% if form.payment_method.errors %}
+              <div class="error-message" style="color:#ffb800;margin-top:6px;">
+                {% for error in form.payment_method.errors %}
+                  <p style="margin:0;">{{ error }}</p>
+                {% endfor %}
+              </div>
+            {% endif %}
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-block" style="width:100%;">Place Order</button>
+        </form>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<!-- Leaflet CSS for Map -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<!-- GPS Location JavaScript (keeps original logic; selectors made robust; default map centers on Pokhara) -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Robust selector: try common ids/names produced by Django forms
+    const fallback = (names) => {
+        for (const n of names) {
+            if (!n) continue;
+            const byId = document.getElementById(n);
+            if (byId) return byId;
+            const byName = document.querySelector(`[name="${n}"]`);
+            if (byName) return byName;
+        }
+        return null;
+    };
+
+    const getLocationBtn = document.getElementById('getLocationBtn');
+    const locationStatus = document.getElementById('locationStatus');
+    const addressField = fallback(['delivery_address', 'id_delivery_address', 'address', 'id_address']);
+    const latField = fallback(['latitude', 'id_latitude', 'lat', 'id_lat']);
+    const lonField = fallback(['longitude', 'id_longitude', 'lon', 'id_lon', 'lng', 'id_lng']);
+    const mapPreview = document.getElementById('mapPreview');
+    const debugInfo = document.getElementById('debugInfo');
+    const debugText = document.getElementById('debugText');
+    const mapHelp = document.getElementById('mapHelp');
+
+    // Default map center: Pokhara (city default). Will be used if geolocation not provided yet or on failure.
+    const DEFAULT_CENTER = [28.2096, 83.9856];
+    const DEFAULT_ZOOM = 13;
+
+    // Map variables
+    let map = null;
+    let marker = null;
+    let accuracyCircle = null;
+
+    // Helper to initialize / update map to given coords
+    function initMapCenter(lat, lon, accuracy = 300, openPopupText = null) {
+        if (!mapPreview) return;
+        mapPreview.style.display = 'block';
+        if (mapHelp) mapHelp.style.display = 'block';
+
+        if (!map) {
+            map = L.map('mapPreview', { center: [lat, lon], zoom: DEFAULT_ZOOM, zoomControl: true });
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '© OpenStreetMap contributors',
+                maxZoom: 19
+            }).addTo(map);
+
+            marker = L.marker([lat, lon], { draggable: true }).addTo(map);
+            marker.on('dragstart', function(){ showStatus('info','🎯 Adjusting location...'); });
+            marker.on('dragend', function(e) {
+                const pos = e.target.getLatLng();
+                if (latField) latField.value = pos.lat.toFixed(6);
+                if (lonField) lonField.value = pos.lng.toFixed(6);
+                showDebugInfo(pos.lat, pos.lng, 10);
+                getAddressFromCoordinates(pos.lat, pos.lng, 10);
+                marker.bindPopup('📍 Adjusted location').openPopup();
+            });
+        } else {
+            map.setView([lat, lon], DEFAULT_ZOOM);
+            if (marker) marker.setLatLng([lat, lon]);
+        }
+
+        if (accuracyCircle) {
+            try { map.removeLayer(accuracyCircle); } catch(e){}
+        }
+        accuracyCircle = L.circle([lat, lon], {
+            color: accuracy > 100 ? '#ffc107' : '#ff6b6b',
+            fillColor: accuracy > 100 ? '#ffc107' : '#ff6b6b',
+            fillOpacity: 0.12,
+            radius: Math.max(accuracy || 50, 20)
+        }).addTo(map);
+
+        const popupText = openPopupText || `📍 ${lat.toFixed(6)}, ${lon.toFixed(6)} (±${Math.round(accuracy)} m)`;
+        if (marker) marker.bindPopup(popupText).openPopup();
+
+        setTimeout(() => { if (map) map.invalidateSize(); }, 120);
+    }
+
+    // Initialize map to Pokhara by default so users in Pokhara see map immediately.
+    // This does not overwrite hidden lat/lon fields; geolocation or marker drag will update them.
+    if (mapPreview) {
+        initMapCenter(DEFAULT_CENTER[0], DEFAULT_CENTER[1], 300, '📍 Pokhara — default city view');
+    }
+
+    // If there's no "use location" button - exit gracefully (form still works)
+    if (!getLocationBtn) return;
+
+    getLocationBtn.addEventListener('click', function() {
+        if (!navigator.geolocation) {
+            showStatus('error', '❌ Your browser does not support location services.');
+            return;
+        }
+
+        getLocationBtn.disabled = true;
+        getLocationBtn.innerHTML = '🔄 Getting your location...';
+        showStatus('info', '📍 Detecting location... this can take a few seconds.');
+
+        navigator.geolocation.getCurrentPosition(
+            function(position) {
+                const lat = position.coords.latitude;
+                const lon = position.coords.longitude;
+                const accuracy = position.coords.accuracy;
+
+                // set hidden fields if present
+                if (latField) latField.value = lat.toFixed(6);
+                if (lonField) lonField.value = lon.toFixed(6);
+
+                showDebugInfo(lat, lon, accuracy);
+                initMapCenter(lat, lon, accuracy, '📍 Your detected location');
+                getAddressFromCoordinates(lat, lon, accuracy);
+            },
+            function(error) {
+                let errorMessage = '';
+                switch(error.code) {
+                    case error.PERMISSION_DENIED:
+                        errorMessage = '❌ Location access denied. Please enable permissions.';
+                        break;
+                    case error.POSITION_UNAVAILABLE:
+                        errorMessage = '❌ Location unavailable. Try using Wi‑Fi or enter address manually.';
+                        break;
+                    case error.TIMEOUT:
+                        errorMessage = '❌ Location request timed out. Try again or enter address manually.';
+                        break;
+                    default:
+                        errorMessage = '❌ Error detecting location. Please enter address manually.';
+                }
+                showStatus('error', errorMessage);
+                // keep the default Pokhara map visible
+                initMapCenter(DEFAULT_CENTER[0], DEFAULT_CENTER[1], 300, '📍 Pokhara — default city view');
+                getLocationBtn.disabled = false;
+                getLocationBtn.innerHTML = '📍 Use My Current Location';
+            },
+            { enableHighAccuracy: true, timeout: 30000, maximumAge: 0 }
+        );
+    });
+
+    function showDebugInfo(lat, lon, accuracy) {
+        if (!debugInfo || !debugText) return;
+        debugInfo.style.display = 'block';
+        let accuracyStatus = '';
+        let accuracyColor = '';
+        if (accuracy < 50) { accuracyStatus = '✅ Excellent GPS accuracy!'; accuracyColor = 'green'; }
+        else if (accuracy < 200) { accuracyStatus = '✓ Good accuracy'; accuracyColor = 'blue'; }
+        else if (accuracy < 1000) { accuracyStatus = '⚠️ Moderate accuracy'; accuracyColor = 'orange'; }
+        else { accuracyStatus = '⚠️ Low accuracy'; accuracyColor = 'red'; }
+
+        debugText.innerHTML = `<span style="color:${accuracyColor};font-weight:700;">${accuracyStatus}</span><br>
+                               Latitude: ${lat.toFixed(6)}<br>
+                               Longitude: ${lon.toFixed(6)}<br>
+                               Accuracy: ±${Math.round(accuracy)} meters`;
+    }
+
+    function getAddressFromCoordinates(lat, lon, accuracy) {
+        if (!addressField) {
+            setCoordinatesAsAddress(lat, lon, accuracy);
+            getLocationBtn.disabled = false;
+            getLocationBtn.innerHTML = '📍 Use My Current Location';
+            return;
+        }
+
+        showStatus('info', '🔄 Looking up address...');
+        const url = `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}&zoom=18&addressdetails=1`;
+        fetch(url, { headers: { 'User-Agent': 'QuickBites' }})
+          .then(r => { if (!r.ok) throw new Error('geocode failed'); return r.json(); })
+          .then(data => {
+            if (data && data.address) {
+              const formatted = buildFormattedAddress(data.address, data.display_name);
+              addressField.value = formatted;
+              showStatus('success', '✅ Address detected and filled. Edit if needed.');
+            } else if (data && data.display_name) {
+              addressField.value = data.display_name;
+              showStatus('success', '✅ Address filled.');
+            } else {
+              setCoordinatesAsAddress(lat, lon, accuracy);
+            }
+          })
+          .catch(err => {
+            console.error('Geocode error', err);
+            setCoordinatesAsAddress(lat, lon, accuracy);
+          })
+          .finally(() => {
+            getLocationBtn.disabled = false;
+            getLocationBtn.innerHTML = '📍 Use My Current Location';
+          });
+    }
+
+    function buildFormattedAddress(addressComponents, fallback) {
+        const parts = [];
+        if (addressComponents.house) parts.push(addressComponents.house);
+        if (addressComponents.road) parts.push(addressComponents.road);
+        if (addressComponents.neighbourhood) parts.push(addressComponents.neighbourhood);
+        if (addressComponents.suburb) parts.push(addressComponents.suburb);
+        if (addressComponents.city) parts.push(addressComponents.city);
+        if (addressComponents.state) parts.push(addressComponents.state);
+        if (addressComponents.country) parts.push(addressComponents.country);
+        if (parts.length >= 3) return parts.join(', ');
+        return fallback || `${addressComponents.city || ''}, ${addressComponents.country || ''}`.trim();
+    }
+
+    function setCoordinatesAsAddress(lat, lon, accuracy) {
+        if (addressField) {
+            const accuracyText = accuracy ? ` (±${Math.round(accuracy)} m)` : '';
+            addressField.value = `GPS Location: ${lat.toFixed(6)}, ${lon.toFixed(6)}${accuracyText}\nPlease add nearby landmark/street/building.`;
+        }
+        showStatus('success', '✅ Location captured — please verify address details.');
+    }
+
+    function showStatus(type, message) {
+        if (!locationStatus) return;
+        locationStatus.style.display = 'block';
+        locationStatus.textContent = message;
+        if (type === 'success') {
+            locationStatus.style.background = '#d4edda';
+            locationStatus.style.color = '#155724';
+            locationStatus.style.border = '1px solid #c3e6cb';
+            setTimeout(()=>{ locationStatus.style.display = 'none'; }, 9000);
+        } else if (type === 'error') {
+            locationStatus.style.background = '#f8d7da';
+            locationStatus.style.color = '#721c24';
+            locationStatus.style.border = '1px solid #f5c6cb';
+        } else {
+            locationStatus.style.background = '#d1ecf1';
+            locationStatus.style.color = '#0c5460';
+            locationStatus.style.border = '1px solid #bee5eb';
+        }
+    }
+});
+</script>
+
+<!-- Small layout CSS tweaks scoped to this template -->
+<style>
+/* Responsive grid for smaller screens */
+@media (max-width: 980px) {
+  .checkout-grid { grid-template-columns: 1fr !important; }
+  .summary-card, .form-card { padding:16px; }
+}
+
+/* Ensure Django-rendered form controls match theme/spacing */
+form#checkoutForm input[type="text"],
+form#checkoutForm input[type="tel"],
+form#checkoutForm textarea,
+form#checkoutForm select {
+  width:100%;
+  padding:10px 12px;
+  border-radius:8px;
+  border:1px solid rgba(255,255,255,0.06);
+  background: rgba(255,255,255,0.02);
+  color:#fff;
+  box-sizing:border-box;
+  margin-top:6px;
+}
+
+/* Make radio/checkbox rows more readable */
+form#checkoutForm .form-group div { margin-top:6px; }
+
+/* Small improvements for mobile map */
+@media (max-width:600px) {
+  #mapPreview { height:200px !important; }
+}
+</style>
+{% endblock %}

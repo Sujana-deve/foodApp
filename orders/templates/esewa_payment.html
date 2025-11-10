@@ -1,0 +1,114 @@
+{% extends 'base.html' %}
+
+{% block title %}eSewa Payment - QuickBites{% endblock %}
+
+{% block content %}
+<section class="payment-section">
+    <div class="container">
+        <div class="payment-box" style="max-width: 600px; margin: 50px auto;">
+            <div style="text-align: center; padding: 30px; background: white; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.1);">
+                <h2 style="color: #60bb46; margin-bottom: 20px;">
+                    <span style="font-size: 2rem;">💳</span><br>
+                    eSewa Payment
+                </h2>
+                
+                <p style="color: #666; margin-bottom: 10px;">You will be redirected to eSewa payment gateway...</p>
+                
+                <div style="background: #f8f9fa; padding: 20px; border-radius: 8px; margin: 20px 0;">
+                    <p style="margin: 8px 0;"><strong>Order ID:</strong> {{ order.order_id }}</p>
+                    <p style="margin: 8px 0;"><strong>Amount:</strong> <span style="color: #60bb46; font-size: 1.5rem; font-weight: bold;">NPR {{ order.total_amount }}</span></p>
+                </div>
+
+                <!-- eSewa v2 Payment Form -->
+                <form action="https://rc-epay.esewa.com.np/api/epay/main/v2/form" method="POST" id="esewaForm">
+                    
+                    <!-- Amount field -->
+                    <input type="hidden" name="amount" value="{{ esewa_config.amount }}">
+                    
+                    <!-- Tax amount -->
+                    <input type="hidden" name="tax_amount" value="{{ esewa_config.tax_amount }}">
+                    
+                    <!-- Total amount -->
+                    <input type="hidden" name="total_amount" value="{{ esewa_config.total_amount }}">
+                    
+                    <!-- Transaction UUID - NOW UNIQUE FOR EACH ATTEMPT -->
+                    <input type="hidden" name="transaction_uuid" value="{{ esewa_config.transaction_uuid }}">
+                    
+                    <!-- Product code -->
+                    <input type="hidden" name="product_code" value="{{ esewa_config.product_code }}">
+                    
+                    <!-- Product service charge -->
+                    <input type="hidden" name="product_service_charge" value="{{ esewa_config.product_service_charge }}">
+                    
+                    <!-- Product delivery charge -->
+                    <input type="hidden" name="product_delivery_charge" value="{{ esewa_config.product_delivery_charge }}">
+                    
+                    <!-- Success URL -->
+                    <input type="hidden" name="success_url" value="{{ esewa_config.success_url }}">
+                    
+                    <!-- Failure URL -->
+                    <input type="hidden" name="failure_url" value="{{ esewa_config.failure_url }}">
+                    
+                    <!-- Signed field names -->
+                    <input type="hidden" name="signed_field_names" value="{{ esewa_config.signed_field_names }}">
+                    
+                    <!-- Signature -->
+                    <input type="hidden" name="signature" value="{{ esewa_config.signature }}">
+
+                    <button type="submit" class="btn btn-primary btn-block" style="margin-top: 20px; padding: 15px; font-size: 1.1rem;">
+                        Proceed to eSewa →
+                    </button>
+                </form>
+
+                <a href="{% url 'menu' %}" class="btn btn-secondary" style="display: inline-block; margin-top: 15px; padding: 12px 30px; text-decoration: none;">
+                    Cancel
+                </a>
+
+                <div style="margin-top: 30px; padding: 15px; background: #fff3cd; border-radius: 6px; border: 1px solid #ffc107;">
+                    <p style="margin: 0; font-size: 0.9rem; color: #856404;">
+                        <strong>📱 Test Mode:</strong> Use eSewa test credentials for payment
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Auto-submit after 2 seconds with duplicate prevention -->
+<script>
+    // Prevent duplicate form submissions
+    let formSubmitted = false;
+    const form = document.getElementById('esewaForm');
+    
+    // Auto-submit after 2 seconds
+    setTimeout(function() {
+        if (!formSubmitted && form) {
+            formSubmitted = true;
+            form.submit();
+        }
+    }, 2000);
+    
+    // Prevent manual double-click submissions
+    if (form) {
+        form.addEventListener('submit', function(e) {
+            if (formSubmitted) {
+                e.preventDefault();
+                return false;
+            }
+            formSubmitted = true;
+        });
+    }
+    
+    // Disable button after first click
+    const submitBtn = form.querySelector('button[type="submit"]');
+    if (submitBtn) {
+        submitBtn.addEventListener('click', function() {
+            if (formSubmitted) {
+                return false;
+            }
+            this.disabled = true;
+            this.textContent = 'Processing...';
+        });
+    }
+</script>
+{% endblock %}

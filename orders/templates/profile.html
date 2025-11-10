@@ -1,0 +1,215 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Profile - Quickbites{% endblock %}
+
+{% block content %}
+<section class="profile-section" style="padding:48px 0;">
+  <div class="container" style="max-width:1100px;">
+    <div style="display:flex;gap:20px;align-items:flex-start;">
+      <!-- Left column: user card / nav -->
+      <aside style="width:260px;flex:0 0 260px;">
+        <div style="background:linear-gradient(135deg,#ff6b00,#ffb800);border-radius:10px;padding:18px;color:#111;">
+          <div style="display:flex;gap:12px;align-items:center;">
+            <div style="width:64px;height:64px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:1.3rem;">
+              {% if user.first_name %}
+                {{ user.first_name|slice:":1"|upper }}
+              {% else %}
+                {{ user.username|slice:":1"|upper }}
+              {% endif %}
+            </div>
+            <div>
+              <div style="font-weight:800;font-size:1.05rem;">{{ user.get_full_name|default:user.username }}</div>
+              <div style="font-size:0.9rem;color:#333;">Customer</div>
+            </div>
+          </div>
+          <div style="margin-top:14px;font-size:0.95rem;color:#222;">
+            <div><strong>Email:</strong> {{ user.email }}</div>
+            {% if profile and profile.phone %}
+              <div><strong>Phone:</strong> {{ profile.phone }}</div>
+            {% endif %}
+          </div>
+        </div>
+
+        <nav style="margin-top:12px;background:transparent;">
+          <ul style="list-style:none;padding:0;margin:12px 0 0;">
+            <li style="margin-bottom:8px;"><a href="{% url 'menu' %}" class="btn btn-secondary" style="display:block;text-align:left;">Order Food</a></li>
+            <li style="margin-bottom:6px;"><a href="#all-orders" class="btn" style="display:block;text-align:left;background:transparent;color:#fff;border:1px solid rgba(255,255,255,0.03);">Orders</a></li>
+            <li style="margin-top:8px;"><a href="#edit-profile" class="btn" style="display:block;text-align:left;background:transparent;color:#fff;border:1px solid rgba(255,255,255,0.03);">Edit Details</a></li>
+          </ul>
+        </nav>
+      </aside>
+
+      <!-- Right column: orders -->
+      <div style="flex:1;">
+        <h2 id="all-orders" style="margin-top:0;">Your Orders</h2>
+        <p style="color:#cfcfcf;margin-top:6px;">List of your orders categorized by status</p>
+
+        <!-- Placed Orders -->
+        {% if placed_orders.exists %}
+        <section style="margin-top:18px;">
+          <h3>Placed Orders</h3>
+          {% for order in placed_orders %}
+            <div class="order-card" id="order-{{ order.order_id }}" style="background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));border:1px solid rgba(255,255,255,0.04);padding:14px;border-radius:10px;margin-top:12px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <div>
+                  <strong>Order No.</strong> {{ order.order_id }} <span style="color:#cfcfcf;font-size:0.9rem;">— {{ order.created_at }}</span>
+                  <div style="color:#cfcfcf;margin-top:6px;">Payment Type: {{ order.payment_method }} • Status: <span class="order-status">{{ order.status }}</span></div>
+                  <div style="color:#cfcfcf;margin-top:6px;">Address: {{ order.delivery_address|truncatechars:120 }}</div>
+                </div>
+                <div style="text-align:right;">
+                  <div style="font-weight:800;color:#ffb800;font-size:1.05rem;">NPR {{ order.total_amount }}</div>
+                  <div style="margin-top:8px;">
+                    <button class="btn btn-secondary js-cancel" data-order-id="{{ order.order_id }}">Cancel Order</button>
+                  </div>
+                </div>
+              </div>
+
+              <div style="margin-top:12px;border-top:1px dashed rgba(255,255,255,0.03);padding-top:10px;">
+                <ul style="margin:0;padding-left:0;list-style:none;">
+                {% for item in order.items.all %}
+                  <li style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid rgba(255,255,255,0.01);">
+                    <div>{{ item.food_item.name }} <small style="color:#bdbdbd;">x{{ item.quantity }}</small></div>
+                    <div>NPR {{ item.get_total }}</div>
+                  </li>
+                {% endfor %}
+                </ul>
+              </div>
+            </div>
+          {% endfor %}
+        </section>
+        {% endif %}
+
+        <!-- Yet to be delivered -->
+        {% if yet_to_be_delivered.exists %}
+        <section style="margin-top:18px;">
+          <h3>Yet to be Delivered</h3>
+          {% for order in yet_to_be_delivered %}
+            <div class="order-card" id="order-{{ order.order_id }}" style="background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));border:1px solid rgba(255,255,255,0.04);padding:14px;border-radius:10px;margin-top:12px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <div>
+                  <strong>Order No.</strong> {{ order.order_id }} <span style="color:#cfcfcf;font-size:0.9rem;">— {{ order.created_at }}</span>
+                  <div style="color:#cfcfcf;margin-top:6px;">Payment Type: {{ order.payment_method }} • Status: <span class="order-status">{{ order.status }}</span></div>
+                  <div style="color:#cfcfcf;margin-top:6px;">Address: {{ order.delivery_address|truncatechars:120 }}</div>
+                </div>
+                <div style="text-align:right;">
+                  <div style="font-weight:800;color:#ffb800;font-size:1.05rem;">NPR {{ order.total_amount }}</div>
+                  <div style="margin-top:8px;">
+                    <button class="btn btn-secondary js-cancel" data-order-id="{{ order.order_id }}">Cancel Order</button>
+                  </div>
+                </div>
+              </div>
+
+              <div style="margin-top:12px;border-top:1px dashed rgba(255,255,255,0.03);padding-top:10px;">
+                <ul style="margin:0;padding-left:0;list-style:none;">
+                {% for item in order.items.all %}
+                  <li style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid rgba(255,255,255,0.01);">
+                    <div>{{ item.food_item.name }} <small style="color:#bdbdbd;">x{{ item.quantity }}</small></div>
+                    <div>NPR {{ item.get_total }}</div>
+                  </li>
+                {% endfor %}
+                </ul>
+              </div>
+            </div>
+          {% endfor %}
+        </section>
+        {% endif %}
+
+        <!-- Delivered -->
+        {% if delivered_orders.exists %}
+        <section style="margin-top:18px;">
+          <h3>Delivered</h3>
+          {% for order in delivered_orders %}
+            <div class="order-card" style="background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.01));border:1px solid rgba(255,255,255,0.02);padding:12px;border-radius:10px;margin-top:12px;">
+              <div style="display:flex;justify-content:space-between;">
+                <div><strong>Order No.</strong> {{ order.order_id }} <span style="color:#cfcfcf;font-size:0.9rem;">— {{ order.created_at }}</span></div>
+                <div style="font-weight:800;color:#9be67e;">Delivered</div>
+              </div>
+            </div>
+          {% endfor %}
+        </section>
+        {% endif %}
+
+        <!-- Cancelled -->
+        {% if cancelled_orders.exists %}
+        <section style="margin-top:18px;">
+          <h3>Cancelled</h3>
+          {% for order in cancelled_orders %}
+            <div class="order-card" style="background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.01));border:1px solid rgba(255,255,255,0.02);padding:12px;border-radius:10px;margin-top:12px;">
+              <div style="display:flex;justify-content:space-between;">
+                <div><strong>Order No.</strong> {{ order.order_id }} <span style="color:#cfcfcf;font-size:0.9rem;">— {{ order.created_at }}</span></div>
+                <div style="font-weight:800;color:#ff6b6b;">Cancelled</div>
+              </div>
+            </div>
+          {% endfor %}
+        </section>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+(function(){
+  function getCookie(name) {
+    const value = `; ${document.cookie}`;
+    const parts = value.split(`; ${name}=`);
+    if (parts.length === 2) return parts.pop().split(';').shift();
+  }
+
+  const csrfToken = getCookie('csrftoken');
+
+  // Attach click handler for all cancel buttons
+  document.addEventListener('DOMContentLoaded', function() {
+    document.querySelectorAll('.js-cancel').forEach(btn => {
+      btn.addEventListener('click', async function(e) {
+        const orderId = btn.dataset.orderId;
+        if (!orderId) return;
+        const confirmCancel = confirm('Are you sure you want to cancel this order? This action cannot be undone.');
+        if (!confirmCancel) return;
+
+        // Optimistic UI: disable button
+        btn.disabled = true;
+        btn.textContent = 'Cancelling...';
+
+        try {
+          const res = await fetch("{% url 'cancel_order' order_id='ORDERID' %}".replace('ORDERID', orderId), {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'X-CSRFToken': csrfToken,
+              'X-Requested-With': 'XMLHttpRequest'
+            },
+            body: JSON.stringify({ reason: 'Cancelled by user' })
+          });
+
+          const data = await res.json();
+          if (res.ok && data.ok) {
+            // Update status text in the order card
+            const orderCard = document.getElementById('order-' + orderId);
+            if (orderCard) {
+              const statusEl = orderCard.querySelector('.order-status');
+              if (statusEl) statusEl.textContent = 'cancelled';
+              // hide cancel button
+              const cancelBtn = orderCard.querySelector('.js-cancel');
+              if (cancelBtn) cancelBtn.style.display = 'none';
+            }
+            alert('Order cancelled successfully.');
+          } else {
+            const err = data.error || 'Could not cancel order.';
+            alert(err);
+            btn.disabled = false;
+            btn.textContent = 'Cancel Order';
+          }
+        } catch (err) {
+          console.error(err);
+          alert('An error occurred. Please try again.');
+          btn.disabled = false;
+          btn.textContent = 'Cancel Order';
+        }
+      });
+    });
+  });
+})();
+</script>
+{% endblock %}

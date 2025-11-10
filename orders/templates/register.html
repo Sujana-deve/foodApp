@@ -1,0 +1,147 @@
+{% extends 'base.html' %}
+{% block title %}Register - QUICKBITES{% endblock %}
+
+{% block content %}
+<section class="auth-section" aria-label="Create account" style="display:flex;align-items:center;justify-content:center;min-height:80vh;padding:20px;">
+  <div class="qb-card" role="main" aria-labelledby="register-title" style="width:100%;max-width:640px;border-radius:14px;overflow:hidden;box-shadow:0 12px 36px rgba(2,8,23,0.6);">
+    <div style="background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)); padding:28px;">
+      <a href="{% url 'landing' %}" class="logo" style="display:inline-flex;align-items:center;gap:10px;text-decoration:none;margin-bottom:8px;">
+        <span style="font-size:1.2rem;">🍔</span>
+        <span style="font-weight:800;background:linear-gradient(90deg,#ff6b00,#ffb800);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">QUICKBITES</span>
+      </a>
+
+      <header style="text-align:center;margin:8px 0 18px;">
+        <h2 id="register-title" style="margin:0;font-size:1.4rem;color:#fff;font-weight:800;">Create Account</h2>
+        <p style="margin:6px 0 0;color:var(--muted,#c1c1c1);font-size:0.95rem;">Join Quickbites to order fresh meals fast</p>
+      </header>
+
+      <form method="post" class="auth-form" novalidate style="display:flex;flex-direction:column;gap:12px;">
+        {% csrf_token %}
+
+        {% for field in form %}
+            {% if field.name != "first_name" and field.name != "last_name" %}
+                <div class="form-group" style="display:flex;flex-direction:column;gap:6px;">
+                    <label for="{{ field.id_for_label }}" style="color:#ffd58a;font-weight:600;font-size:0.92rem;">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.help_text %}
+                        <small style="color:var(--muted,#b8b8b8);font-size:0.85rem;margin-top:6px;">{{ field.help_text }}</small>
+                    {% endif %}
+                    {% if field.errors %}
+                        <div class="error-message" style="color:#ffb800;margin-top:6px;font-size:0.92rem;">
+                            {% for error in field.errors %}
+                                <p style="margin:0;">{{ error }}</p>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+            {% endif %}
+
+            {# Insert first & last name fields immediately after username in a two-column row #}
+            {% if field.name == "username" %}
+                <div class="name-row" style="display:flex;gap:12px;margin-top:6px;flex-wrap:wrap;">
+                    <div class="form-group" style="flex:1;min-width:140px;display:flex;flex-direction:column;gap:6px;">
+                        <label for="{{ form.first_name.id_for_label }}" style="color:#ffd58a;font-weight:600;font-size:0.92rem;">{{ form.first_name.label }}</label>
+                        {{ form.first_name }}
+                        {% if form.first_name.help_text %}
+                            <small style="color:var(--muted,#b8b8b8);font-size:0.85rem;margin-top:6px;">{{ form.first_name.help_text }}</small>
+                        {% endif %}
+                        {% if form.first_name.errors %}
+                            <div class="error-message" style="color:#ffb800;margin-top:6px;font-size:0.92rem;">
+                                {% for error in form.first_name.errors %}
+                                    <p style="margin:0;">{{ error }}</p>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="form-group" style="flex:1;min-width:140px;display:flex;flex-direction:column;gap:6px;">
+                        <label for="{{ form.last_name.id_for_label }}" style="color:#ffd58a;font-weight:600;font-size:0.92rem;">{{ form.last_name.label }}</label>
+                        {{ form.last_name }}
+                        {% if form.last_name.help_text %}
+                            <small style="color:var(--muted,#b8b8c8);font-size:0.85rem;margin-top:6px;">{{ form.last_name.help_text }}</small>
+                        {% endif %}
+                        {% if form.last_name.errors %}
+                            <div class="error-message" style="color:#ffb800;margin-top:6px;font-size:0.92rem;">
+                                {% for error in form.last_name.errors %}
+                                    <p style="margin:0;">{{ error }}</p>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            {% endif %}
+        {% endfor %}
+
+        <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:space-between;align-items:center;">
+          <button type="submit" class="btn btn-primary" style="flex:1; padding:12px 16px; border-radius:10px; background: linear-gradient(90deg,#ff6b00,#ffb800); color:#111; font-weight:800; border:0; box-shadow:0 10px 30px rgba(255,107,0,0.12); cursor:pointer;">
+            Register
+          </button>
+        </div>
+      </form>
+
+      <p style="text-align:center;color:var(--muted,#c1c1c1);margin-top:14px;font-size:0.95rem;">
+        Already have an account?
+        <a href="{% url 'login' %}" style="color:#ffb800;text-decoration:none;font-weight:700;"> Login</a>
+      </p>
+    </div>
+
+    <div style="height:14px;background:linear-gradient(180deg, rgba(255,107,0,0.04), transparent);"></div>
+  </div>
+</section>
+
+<style>
+/* Inputs are rendered by Django form widgets; ensure they match the quickbites look */
+.auth-form input, .auth-form select, .auth-form textarea {
+  width:100%;
+  padding:12px 14px;
+  border-radius:8px;
+  border:1px solid rgba(255,255,255,0.08);
+  background: rgba(255,255,255,0.02);
+  color:#fff;
+  font-size:0.95rem;
+  box-sizing:border-box;
+}
+
+/* Focus state matching theme orange */
+.auth-form input:focus, .auth-form select:focus, .auth-form textarea:focus{
+  outline:none;
+  border-color:#ffb800 !important;
+  box-shadow:0 6px 18px rgba(255,184,0,0.09);
+}
+
+/* Make error messages more visible */
+.error-message p { margin:0; }
+
+/* Responsive tweaks */
+@media (max-width:600px){
+  .name-row{ flex-direction:column; }
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  // Focus the first visible input for convenience
+  const firstInput = document.querySelector('.auth-form input[type="text"], .auth-form input[type="email"], .auth-form input:not([type])');
+  if (firstInput) firstInput.focus();
+
+  // Mark required fields visually
+  document.querySelectorAll('.auth-form input[required]').forEach(inp => {
+    const label = inp.closest('.form-group')?.querySelector('label');
+    if (label && label.innerHTML.indexOf('*') === -1) {
+      label.innerHTML = label.innerHTML + ' <span style="color:var(--accent-2,#ffb800);font-weight:700">*</span>';
+    }
+  });
+
+  // Ensure register form submits on Enter from inputs
+  document.querySelectorAll('.auth-form input').forEach(inp => {
+    inp.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        const form = inp.closest('form');
+        if (form) form.querySelector('button[type="submit"]').click();
+      }
+    });
+  });
+});
+</script>
+{% endblock %}

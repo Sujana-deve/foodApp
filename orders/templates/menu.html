@@ -1,0 +1,207 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Menu - Foodie{% endblock %}
+
+{% block content %}
+<section class="menu-section">
+    <div class="container">
+        <div class="menu-header" style="display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;">
+            <h2 style="margin:0;">Our Menu</h2>
+
+            <div style="display:flex;gap:12px;align-items:center;">
+                <!-- Search input (client-side starts-with / word-start filter) -->
+                <div id="searchWrap" style="display:flex;align-items:center;gap:8px;">
+                    <input id="menuSearch" type="search" placeholder="Search menu (start typing...)"
+                           aria-label="Search menu"
+                           style="padding:10px 12px;border-radius:8px;border:1px solid rgba(255,255,255,0.06);background:rgba(255,255,255,0.02);color:#fff;min-width:220px;">
+                    <button id="clearSearch" type="button" class="btn btn-secondary" style="padding:8px 10px;border-radius:8px;">Clear</button>
+                </div>
+
+                <a href="{% url 'checkout' %}" class="btn btn-secondary" style="white-space:nowrap;">
+                    🛒 Cart ({{ cart_count }})
+                </a>
+            </div>
+        </div>
+
+        <!-- optional match count / no-results -->
+        <div id="searchInfo" style="margin:10px 0 18px;color:var(--muted,#b8b8b8);display:none;"></div>
+
+        <!-- Scoped CSS to constrain images and center single result -->
+        <style>
+        /* Constrain card images so they never become extremely tall */
+        .menu-grid .menu-card img {
+            width: 100%;
+            height: 220px;            /* fixed visible height */
+            max-height: 260px;        /* safeguard */
+            object-fit: cover;        /* crop nicely */
+            display: block;
+            border-radius: 12px 12px 0 0;
+        }
+
+        /* Keep card layout consistent */
+        .menu-grid .menu-card {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            overflow: hidden;
+            border-radius: 12px;
+        }
+
+        /* When only a single result is visible, center and limit card width */
+        #menuGrid.single-result {
+            display: grid;
+            grid-template-columns: 1fr;
+            justify-items: center; /* center the single card */
+        }
+        #menuGrid.single-result .menu-card {
+            width: 100%;
+            max-width: 720px; /* constrain full-width single card */
+        }
+
+        /* keep multiple-card grid responsive as before */
+        @media (max-width: 900px) {
+            .menu-grid .menu-card img { height: 180px; max-height: 220px; }
+            #menuGrid.single-result .menu-card { max-width: 92%; }
+        }
+        </style>
+
+        <div id="menuGrid" class="menu-grid">
+            {% for item in food_items %}
+            <div class="menu-card">
+                {% if item.image %}
+                    <img src="{{ item.image.url }}" alt="{{ item.name }}">
+                {% else %}
+                    <div class="no-image">🍽️</div>
+                {% endif %}
+                <div class="menu-card-content">
+                    <h3 class="item-name">{{ item.name }}</h3>
+                    <p class="description">{{ item.description }}</p>
+                    <p class="price">NPR {{ item.price }}</p>
+                    <form method="post" class="add-to-cart-form">
+                        {% csrf_token %}
+                        <input type="hidden" name="food_id" value="{{ item.id }}">
+                        <div class="quantity-selector">
+                            <label>Qty:</label>
+                            <input type="number" name="quantity" value="1" min="1" max="10" class="quantity-input">
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-sm">Add to Cart</button>
+                    </form>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- No-results fallback element (hidden by default) -->
+        <div id="noResults" style="display:none;text-align:center;color:#cfcfcf;margin-top:18px;">
+            No items found. Try a different search.
+        </div>
+    </div>
+</section>
+
+<!-- Client-side search script: filters by start of name or start of any word in name/description.
+     Also toggles the 'single-result' class so layout behaves nicely when only one item is shown. -->
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  const input = document.getElementById('menuSearch');
+  const clearBtn = document.getElementById('clearSearch');
+  const cards = Array.from(document.querySelectorAll('.menu-card'));
+  const info = document.getElementById('searchInfo');
+  const noResults = document.getElementById('noResults');
+  const menuGrid = document.getElementById('menuGrid');
+
+  // Debounce helper
+  function debounce(fn, wait) {
+    let t;
+    return function(...args) {
+      clearTimeout(t);
+      t = setTimeout(() => fn.apply(this, args), wait);
+    };
+  }
+
+  // Normalize text (lowercase + trim)
+  function norm(s) {
+    return (s || '').toString().toLowerCase().trim();
+  }
+
+  // Build searchable tokens for a card from its DOM text (safe — no template parsing)
+  function tokensForCard(card) {
+    const name = norm(card.querySelector('.item-name')?.textContent || '');
+    const desc = norm(card.querySelector('.description')?.textContent || '');
+    // split on non-word characters to get words
+    const words = (name + ' ' + desc).split(/\W+/).filter(Boolean);
+    return { name, words };
+  }
+
+  // Determine whether card matches query:
+  // - true if any word in name/description starts with the query
+  function cardMatches(card, q) {
+    if (!q) return true;
+    const ql = q.toLowerCase();
+
+    const { name, words } = tokensForCard(card);
+
+    for (const w of words) {
+      if (w.startsWith(ql)) return true;
+    }
+    if (name.startsWith(ql)) return true;
+    return false;
+  }
+
+  function updateFilter() {
+    const q = norm(input.value);
+    let visible = 0;
+    cards.forEach(card => {
+      if (cardMatches(card, q)) {
+        card.style.display = ''; // show (use CSS grid defaults)
+        visible++;
+      } else {
+        card.style.display = 'none';
+      }
+    });
+
+    // Toggle single-result class for nicer centering when only one item appears
+    if (visible === 1) {
+      menuGrid.classList.add('single-result');
+    } else {
+      menuGrid.classList.remove('single-result');
+    }
+
+    if (q) {
+      info.style.display = 'block';
+      info.textContent = `Showing ${visible} item${visible !== 1 ? 's' : ''} for "${q}"`;
+    } else {
+      info.style.display = 'none';
+      info.textContent = '';
+    }
+
+    noResults.style.display = visible === 0 ? 'block' : 'none';
+  }
+
+  const debouncedUpdate = debounce(updateFilter, 160);
+
+  // Hook events
+  if (input) {
+    input.addEventListener('input', debouncedUpdate);
+    input.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') {
+        input.value = '';
+        updateFilter();
+      }
+    });
+  }
+
+  if (clearBtn) {
+    clearBtn.addEventListener('click', function () {
+      input.value = '';
+      input.focus();
+      updateFilter();
+    });
+  }
+
+  // Initialize: ensure info/noResults visibility is correct on load
+  updateFilter();
+});
+</script>
+
+{% endblock %}

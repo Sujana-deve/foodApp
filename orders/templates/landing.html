@@ -1,0 +1,646 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Welcome to QUICKBITES - Premium Food Delivery{% endblock %}
+
+{% block content %}
+
+<!-- ================================
+     HERO SECTION
+================================ -->
+<section class="hero" style="background-image: url('{% static 'images/food-bg.jpg' %}'); background-size: cover; background-position: center bottom; background-repeat: no-repeat; min-height: 600px;">
+    <div class="hero-overlay" style="background: rgba(0, 0, 0, 0.5);"></div>
+    <div class="container hero-content">
+        <h1>Welcome to <span>QUICKBITES</span></h1>
+        <p>🔥 Delicious food delivered straight to your doorstep<br>Premium quality • Lightning fast • Always fresh</p>
+        <div style="display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; margin-top: 32px;">
+            <a href="{% url 'menu' %}" class="btn btn-primary">🍽️ Order Now</a>
+            <a href="#our-menu" class="btn btn-secondary">📋 View Menu</a>
+        </div>
+    </div>
+    <div style="position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 1;">
+        <div style="position: absolute; width: 300px; height: 300px; background: radial-gradient(circle, rgba(255,107,0,0.1), transparent); border-radius: 50%; top: 10%; left: 10%; animation: float 10s infinite ease-in-out;"></div>
+        <div style="position: absolute; width: 400px; height: 400px; background: radial-gradient(circle, rgba(255,184,0,0.08), transparent); border-radius: 50%; bottom: 10%; right: 10%; animation: float 12s infinite ease-in-out reverse;"></div>
+    </div>
+</section>
+
+<style>
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-20px); }
+}
+
+/* Keep featured styles (kept from your original file for visual consistency) */
+.featured-menu {
+  padding: 100px 0;
+  background: #111;
+  color: #fff;
+}
+
+.featured-menu .section-title {
+  text-align: center;
+  font-size: 2.2rem;
+  margin-bottom: 50px;
+  color: #ffb800;
+  letter-spacing: 1px;
+}
+
+.menu-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 40px;
+  align-items: stretch;
+}
+
+.menu-card {
+  background: #1b1b1b;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.menu-card:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 12px 28px rgba(255, 184, 0, 0.25);
+}
+
+.menu-card img {
+  width: 100%;
+  height: 240px;
+  object-fit: cover;
+  display: block;
+}
+
+.menu-card-content {
+  padding: 20px;
+  text-align: center;
+}
+
+.menu-card-content h3 {
+  color: #fff;
+  font-size: 1.3rem;
+  margin-bottom: 8px;
+}
+
+.menu-card-content .price {
+  color: #ffb800;
+  font-weight: 700;
+  font-size: 1.1rem;
+}
+
+.no-image {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 240px;
+  font-size: 2rem;
+  background: rgba(255, 255, 255, 0.05);
+  color: #ffb800;
+}
+
+/* Our quick menu section (uses tokens from existing theme) */
+.our-menu-section {
+  padding: 80px 0;
+  background: linear-gradient(180deg, #0a0a0a 0%, #111217 100%);
+  color: #f3f3f3;
+}
+.our-menu-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 18px;
+  max-width: 1200px;
+  margin: 0 auto;
+  align-items:stretch;
+}
+.menu-item {
+  background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+  border: 1px solid rgba(255,255,255,0.04);
+  border-radius: 14px;
+  padding: 16px;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  transition: transform .28s ease, box-shadow .28s ease;
+}
+.menu-item:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 18px 44px rgba(0,0,0,0.6);
+  border-color: rgba(255,184,0,0.12);
+}
+.menu-item h4 {
+  margin: 0 0 6px 0;
+  font-size: 1.05rem;
+  color: #fff;
+  font-weight:700;
+}
+.menu-item .sub {
+  color: #cfcfcf;
+  font-size: 0.9rem;
+  margin-bottom: 8px;
+}
+.menu-item .price {
+  color: #ffb800;
+  font-weight:800;
+  font-size:1rem;
+}
+.menu-item .actions {
+  margin-top:12px;
+  display:flex;
+  gap:8px;
+  align-items:center;
+}
+.menu-item .actions .btn {
+  flex:1;
+  text-align:center;
+  padding:8px 10px;
+  border-radius:10px;
+  font-weight:700;
+}
+.menu-item .actions .btn-primary {
+  background: linear-gradient(90deg,#ff6b00,#ffb800);
+  color:#111;
+}
+.menu-item .actions .btn-secondary {
+  background: rgba(255,255,255,0.03);
+  color:#ffb800;
+  border:1px solid rgba(255,107,0,0.06);
+}
+@media (max-width:600px){
+  .menu-item { padding:14px }
+}
+
+/* ================================
+   Customer Reviews / Testimonials
+   Matches QUICKBITES theme (orange accents, glassy cards)
+   Updated: show only 3 cards and add subtle hover animation + alignment
+================================ */
+.reviews-section {
+  padding: 72px 0;
+  background: linear-gradient(180deg, #0f1116 0%, #0a0a0a 100%);
+  color: #f3f3f3;
+}
+.reviews-container {
+  max-width: 1100px;
+  margin: 0 auto;
+  display: grid;
+  gap: 18px;
+}
+.reviews-header {
+  text-align: center;
+  margin-bottom: 18px;
+}
+.reviews-header h2 {
+  font-size: 1.9rem;
+  margin: 0 0 8px;
+  background: linear-gradient(90deg,#ff6b00,#ffb800);
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;
+}
+.reviews-header p {
+  color: #cfcfcf;
+  margin: 0;
+}
+
+/* Keep a centered 3-column layout on desktop, collapse nicely on smaller screens */
+.reviews-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+  align-items:stretch;
+  justify-items: stretch;
+}
+
+/* Card look */
+.review-card {
+  background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+  border: 1px solid rgba(255,255,255,0.04);
+  border-radius: 12px;
+  padding: 18px;
+  display:flex;
+  gap: 12px;
+  align-items:flex-start;
+  transition: transform .28s cubic-bezier(.2,.9,.3,1), box-shadow .28s cubic-bezier(.2,.9,.3,1);
+  will-change: transform;
+  transform-origin: center;
+  /* subtle base lift to help the hover pop */
+  box-shadow: 0 10px 28px rgba(0,0,0,0.45);
+}
+.review-card:hover {
+  transform: translateY(-10px) scale(1.02) rotateZ(-0.25deg);
+  box-shadow: 0 26px 64px rgba(0,0,0,0.6), 0 10px 30px rgba(255,107,0,0.06);
+  border-color: rgba(255,184,0,0.12);
+}
+.review-avatar {
+  width:56px;
+  height:56px;
+  border-radius:50%;
+  background: linear-gradient(90deg,#ff6b00,#ffb800);
+  flex-shrink:0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-weight:800;
+  color:#111;
+  font-size:1rem;
+  box-shadow: 0 8px 24px rgba(255,107,0,0.08);
+}
+.review-body {
+  flex:1;
+}
+.review-meta {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  margin-bottom:6px;
+}
+.review-name {
+  font-weight:700;
+  color:#fff;
+  font-size:0.98rem;
+}
+.review-location {
+  color:#cfcfcf;
+  font-size:0.85rem;
+}
+.review-stars {
+  color:#ffb800;
+  margin-left:auto;
+  font-weight:800;
+}
+.review-text {
+  color:#d6d6d6;
+  margin-top:6px;
+  font-size:0.95rem;
+  line-height:1.4;
+}
+
+/* responsive: 2 columns at medium screens, 1 column for small */
+@media (max-width: 1100px) {
+  .reviews-grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 700px) {
+  .reviews-grid { grid-template-columns: 1fr; }
+  .review-card { flex-direction: row; gap:12px; }
+}
+
+/* small animation for entrance */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(10px) }
+  to { opacity: 1; transform: none }
+}
+.reviews-grid .review-card { animation: fadeUp .6s ease both }
+</style>
+
+<!-- ================================
+     FEATURED DISHES
+================================ -->
+<section class="featured-menu">
+  <div class="container">
+    <h2 class="section-title">⭐ Featured Dishes</h2>
+    <div class="menu-grid">
+      {% for item in featured_items %}
+      <div class="menu-card">
+        {% if item.image %}
+          <img src="{{ item.image.url }}" alt="{{ item.name }}" loading="lazy">
+        {% else %}
+          <div class="no-image">🍽️</div>
+        {% endif %}
+        <div class="menu-card-content">
+          <h3>{{ item.name }}</h3>
+          <p class="price">NPR {{ item.price }}</p>
+        </div>
+      </div>
+      {% empty %}
+      <div style="grid-column: 1 / -1; text-align: center; color: #999; padding: 40px;">
+        <p>🍴 No featured dishes available right now. Check back soon!</p>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- ================================
+     QUICK MENU (Our Menu Preview) — Nepali favorites
+================================ -->
+<section id="our-menu" class="our-menu-section" aria-labelledby="our-menu-title">
+  <div class="container">
+    <h2 id="our-menu-title" class="section-title" style="margin-bottom:22px; color: #ffb800; text-align:center;">Our Menu — Nepali Restaurant Favorites</h2>
+    <p style="text-align:center; color:#cfcfcf; max-width:860px; margin:0 auto 28px;">A curated quick-menu of popular Nepali dishes available through Quickbites — tap Order to go to the full menu where you can add to cart and checkout.</p>
+
+    <div class="our-menu-grid">
+      <!-- 20 items (unchanged from earlier supplied list) -->
+      <div class="menu-item">
+        <div>
+          <h4>Dal Bhat (दाल भात)</h4>
+          <div class="sub">Lentil soup with steamed rice, achar & sabzi</div>
+          <div class="price">NPR 220</div>
+        </div>
+        <div class="actions">
+          <a href="{% url 'menu' %}?item=dal-bhat" class="btn btn-primary">Order</a>
+          <a href="{% url 'menu' %}#dal-bhat" class="btn btn-secondary">View</a>
+        </div>
+      </div>
+
+      <div class="menu-item">
+        <div>
+          <h4>Momo (मोमो)</h4>
+          <div class="sub">Steam dumplings with spicy achar</div>
+          <div class="price">NPR 160</div>
+        </div>
+        <div class="actions">
+          <a href="{% url 'menu' %}?item=momo" class="btn btn-primary">Order</a>
+          <a href="{% url 'menu' %}#momo" class="btn btn-secondary">View</a>
+        </div>
+      </div>
+
+      <div class="menu-item">
+        <div>
+          <h4>Thukpa (थुक्पा)</h4>
+          <div class="sub">Hearty noodle soup with vegetables</div>
+          <div class="price">NPR 180</div>
+        </div>
+        <div class="actions">
+          <a href="{% url 'menu' %}?item=thukpa" class="btn btn-primary">Order</a>
+          <a href="{% url 'menu' %}#thukpa" class="btn btn-secondary">View</a>
+        </div>
+      </div>
+
+      <div class="menu-item">
+        <div>
+          <h4>Sel Roti (सेल रोटी)</h4>
+          <div class="sub">Traditional sweet rice doughnut</div>
+          <div class="price">NPR 90</div>
+        </div>
+        <div class="actions">
+          <a href="{% url 'menu' %}?item=sel-roti" class="btn btn-primary">Order</a>
+          <a href="{% url 'menu' %}#sel-roti" class="btn btn-secondary">View</a>
+        </div>
+      </div>
+
+      <div class="menu-item">
+        <div>
+          <h4>Gundruk Ko Achar (गुँद्रुकको अचार)</h4>
+          <div class="sub">Fermented leafy greens pickle (side)</div>
+          <div class="price">NPR 70</div>
+        </div>
+        <div class="actions">
+          <a href="{% url 'menu' %}?item=gundruk-achar" class="btn btn-primary">Order</a>
+          <a href="{% url 'menu' %}#gundruk-achar" class="btn btn-secondary">View</a>
+        </div>
+      </div>
+
+      <div class="menu-item">
+        <div>
+          <h4>Sukuti (सुकुटी)</h4>
+          <div class="sub">Spiced dried meat (served with rice)</div>
+          <div class="price">NPR 340</div>
+        </div>
+        <div class="actions">
+          <a href="{% url 'menu' %}?item=sukuti" class="btn btn-primary">Order</a>
+          <a href="{% url 'menu' %}#sukuti" class="btn btn-secondary">View</a>
+        </div>
+      </div>
+
+      <div class="menu-item">
+        <div>
+          <h4>Chatamari (चटामरी)</h4>
+          <div class="sub">Nepali rice crepe — often topped with meat/veggies</div>
+          <div class="price">NPR 140</div>
+        </div>
+        <div class="actions">
+          <a href="{% url 'menu' %}?item=chatamari" class="btn btn-primary">Order</a>
+          <a href="{% url 'menu' %}#chatamari" class="btn btn-secondary">View</a>
+        </div>
+      </div>
+
+      <div class="menu-item">
+        <div>
+          <h4>Bhutan (भुटन)</h4>
+          <div class="sub">Stir-fried meat with local spices</div>
+          <div class="price">NPR 280</div>
+        </div>
+        <div class="actions">
+          <a href="{% url 'menu' %}?item=bhutan" class="btn btn-primary">Order</a>
+          <a href="{% url 'menu' %}#bhutan" class="btn btn-secondary">View</a>
+        </div>
+      </div>
+
+      <div class="menu-item">
+        <div>
+          <h4>Kwati (क्वाँटी)</h4>
+          <div class="sub">Mixed bean soup — protein-rich Nepali stew</div>
+          <div class="price">NPR 200</div>
+        </div>
+        <div class="actions">
+          <a href="{% url 'menu' %}?item=kwati" class="btn btn-primary">Order</a>
+          <a href="{% url 'menu' %}#kwati" class="btn btn-secondary">View</a>
+        </div>
+      </div>
+
+      <div class="menu-item">
+        <div>
+          <h4>Chatpate (चटपटे)</h4>
+          <div class="sub">Spicy tangy street snack with puffed rice</div>
+          <div class="price">NPR 110</div>
+        </div>
+        <div class="actions">
+          <a href="{% url 'menu' %}?item=chatpate" class="btn btn-primary">Order</a>
+          <a href="{% url 'menu' %}#chatpate" class="btn btn-secondary">View</a>
+        </div>
+      </div>
+
+      <div class="menu-item">
+        <div>
+          <h4>Aloo Tama (आलु तामा)</h4>
+          <div class="sub">Potato and bamboo shoot curry</div>
+          <div class="price">NPR 210</div>
+        </div>
+        <div class="actions">
+          <a href="{% url 'menu' %}?item=aloo-tama" class="btn btn-primary">Order</a>
+          <a href="{% url 'menu' %}#aloo-tama" class="btn btn-secondary">View</a>
+        </div>
+      </div>
+
+      <div class="menu-item">
+        <div>
+          <h4>Sukuti Sadeko (सुकुटी स्याडेको)</h4>
+          <div class="sub">Spicy shredded dried meat salad</div>
+          <div class="price">NPR 320</div>
+        </div>
+        <div class="actions">
+          <a href="{% url 'menu' %}?item=sukuti-sadeko" class="btn btn-primary">Order</a>
+          <a href="{% url 'menu' %}#sukuti-sadeko" class="btn btn-secondary">View</a>
+        </div>
+      </div>
+
+      <div class="menu-item">
+        <div>
+          <h4>Thakali Khana Set (ठकाली खाना सेट)</h4>
+          <div class="sub">Thakali platter with seasonal sides</div>
+          <div class="price">NPR 420</div>
+        </div>
+        <div class="actions">
+          <a href="{% url 'menu' %}?item=thakali-set" class="btn btn-primary">Order</a>
+          <a href="{% url 'menu' %}#thakali-set" class="btn btn-secondary">View</a>
+        </div>
+      </div>
+
+      <div class="menu-item">
+        <div>
+          <h4>Kerau (केराौ)</h4>
+          <div class="sub">Savory lentil fritters (popular starter)</div>
+          <div class="price">NPR 120</div>
+        </div>
+        <div class="actions">
+          <a href="{% url 'menu' %}?item=kerau" class="btn btn-primary">Order</a>
+          <a href="{% url 'menu' %}#kerau" class="btn btn-secondary">View</a>
+        </div>
+      </div>
+
+      <div class="menu-item">
+        <div>
+          <h4>Masu (मासु)</h4>
+          <div class="sub">Spiced Nepali-style meat curry</div>
+          <div class="price">NPR 360</div>
+        </div>
+        <div class="actions">
+          <a href="{% url 'menu' %}?item=masu" class="btn btn-primary">Order</a>
+          <a href="{% url 'menu' %}#masu" class="btn btn-secondary">View</a>
+        </div>
+      </div>
+
+      <div class="menu-item">
+        <div>
+          <h4>Sikarni (सिकर्णि)</h4>
+          <div class="sub">Sweet yogurt dessert with dry fruits</div>
+          <div class="price">NPR 130</div>
+        </div>
+        <div class="actions">
+          <a href="{% url 'menu' %}?item=sikarni" class="btn btn-primary">Order</a>
+          <a href="{% url 'menu' %}#sikarni" class="btn btn-secondary">View</a>
+        </div>
+      </div>
+
+      <div class="menu-item">
+        <div>
+          <h4>Paneer Tarkari (पनीर तरकारी)</h4>
+          <div class="sub">Cottage cheese curry with Nepali spices</div>
+          <div class="price">NPR 260</div>
+        </div>
+        <div class="actions">
+          <a href="{% url 'menu' %}?item=paneer-tarkari" class="btn btn-primary">Order</a>
+          <a href="{% url 'menu' %}#paneer-tarkari" class="btn btn-secondary">View</a>
+        </div>
+      </div>
+
+      <div class="menu-item">
+        <div>
+          <h4>Yomari (योमरी)</h4>
+          <div class="sub">Sweet stuffed rice dumplings (Newari)</div>
+          <div class="price">NPR 95</div>
+        </div>
+        <div class="actions">
+          <a href="{% url 'menu' %}?item=yomari" class="btn btn-primary">Order</a>
+          <a href="{% url 'menu' %}#yomari" class="btn btn-secondary">View</a>
+        </div>
+      </div>
+
+    </div>
+
+    <div style="margin-top:30px; text-align:center;">
+      <a href="{% url 'menu' %}" class="btn btn-primary" style="padding:12px 20px; border-radius:12px;">View Full Menu</a>
+    </div>
+  </div>
+</section>
+
+<!-- ================================
+     CUSTOMER REVIEWS (Testimonials)
+     3 happy customers with ratings & messages
+================================ -->
+<section class="reviews-section" aria-labelledby="reviews-title">
+  <div class="container reviews-container">
+    <div class="reviews-header">
+      <h2 id="reviews-title">What our customers say</h2>
+      <p>Trusted by locals — short, honest feedback from Quickbites users.</p>
+    </div>
+
+    <div class="reviews-grid" role="list">
+      <article class="review-card" role="listitem" aria-label="Review from Sita">
+        <div class="review-avatar" aria-hidden="true">S</div>
+        <div class="review-body">
+          <div class="review-meta">
+            <div>
+              <div class="review-name">Sita Adhikari</div>
+              <div class="review-location">Kathmandu, NP</div>
+            </div>
+            <div class="review-stars" aria-hidden="true">★★★★★</div>
+          </div>
+          <div class="review-text">"Fresh Dal Bhat every time — delivery is fast and the flavors feel homemade. Love the easy ordering!"</div>
+        </div>
+      </article>
+
+      <article class="review-card" role="listitem" aria-label="Review from Anju">
+        <div class="review-avatar" aria-hidden="true">A</div>
+        <div class="review-body">
+          <div class="review-meta">
+            <div>
+              <div class="review-name">Anju Shrestha</div>
+              <div class="review-location">Lalitpur, NP</div>
+            </div>
+            <div class="review-stars" aria-hidden="true">★★★★★</div>
+          </div>
+          <div class="review-text">"Great variety and authentic taste. Customer support helped with a small issue quickly — highly recommend Quickbites."</div>
+        </div>
+      </article>
+
+      <article class="review-card" role="listitem" aria-label="Review from Ramesh">
+        <div class="review-avatar" aria-hidden="true">R</div>
+        <div class="review-body">
+          <div class="review-meta">
+            <div>
+              <div class="review-name">Ramesh Gurung</div>
+              <div class="review-location">Pokhara, NP</div>
+            </div>
+            <div class="review-stars" aria-hidden="true">★★★★☆</div>
+          </div>
+          <div class="review-text">"Momos were perfect — piping hot and the achar was spot on. App is easy to use and checkout is quick."</div>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  // Small hover-scale for cards (keeps behavior consistent with earlier scripts)
+  document.querySelectorAll('.menu-card, .menu-item, .review-card').forEach(card => {
+    card.addEventListener('mouseenter', () => {
+      card.style.transform = 'translateY(-6px) scale(1.01)';
+    });
+    card.addEventListener('mouseleave', () => {
+      card.style.transform = '';
+    });
+  });
+
+  // Smooth scroll for anchor links on this page
+  document.querySelectorAll('a[href^="#"]').forEach(a => {
+    a.addEventListener('click', function(e){
+      const href = this.getAttribute('href');
+      if (!href || href === '#') return;
+      const targetId = href.slice(1);
+      const target = document.getElementById(targetId);
+      if (target) {
+        e.preventDefault();
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        history.replaceState(null, '', '#' + targetId);
+      }
+    });
+  });
+});
+</script>
+{% endblock %}

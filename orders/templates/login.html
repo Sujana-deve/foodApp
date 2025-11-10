@@ -1,0 +1,106 @@
+{% extends 'base.html' %}
+
+{% block title %}Login - QUICKBITES{% endblock %}
+
+{% block content %}
+<section class="auth-section" style="display:flex; align-items:center; justify-content:center; min-height:80vh; padding:20px;">
+    <div class="qb-card" role="main" aria-labelledby="login-title" style="width:100%; max-width:420px; border-radius:14px; overflow:hidden; box-shadow:0 10px 30px rgba(2,8,23,0.6);">
+        <!-- Card content area (keeps backend hooks intact) -->
+        <div style="background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01)); padding:28px 28px 20px;">
+            <a href="{% url 'landing' %}" class="logo" style="display:inline-flex;align-items:center;gap:10px;text-decoration:none;margin-bottom:10px;">
+                <span style="font-size:1.25rem;">🍔</span>
+                <span style="font-weight:800;background:linear-gradient(90deg,#ff6b00,#ffb800);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">QUICKBITES</span>
+            </a>
+
+            <h2 id="login-title" style="margin:6px 0 12px;font-size:1.35rem;color:#fff;text-align:center;font-weight:800;">Welcome Back</h2>
+            <p style="text-align:center;color:var(--muted, #c1c1c1);margin:0 0 18px;font-size:0.95rem;">Sign in to order delicious food in minutes</p>
+
+            <form method="post" class="auth-form" style="display:flex; flex-direction:column; gap:14px;" novalidate>
+                {% csrf_token %}
+                <div style="display:flex;flex-direction:column; gap:6px;">
+                    <label for="id_username" style="color:#ffd58a;font-weight:600;font-size:0.9rem;">Username</label>
+                    <input id="id_username" type="text" name="username" required
+                        style="width:100%; padding:12px 14px; border-radius:8px; border:1px solid rgba(255,255,255,0.08); background: rgba(255,255,255,0.02); color:#fff; font-size:0.95rem; box-sizing:border-box;"
+                        placeholder="your username or email" aria-required="true">
+                </div>
+
+                <div style="display:flex;flex-direction:column; gap:6px;">
+                    <label for="id_password" style="color:#ffd58a;font-weight:600;font-size:0.9rem;">Password</label>
+                    <div style="display:flex;gap:8px;align-items:center;">
+                        <input id="id_password" type="password" name="password" required
+                            style="flex:1; padding:12px 14px; border-radius:8px; border:1px solid rgba(255,255,255,0.08); background: rgba(255,255,255,0.02); color:#fff; font-size:0.95rem; box-sizing:border-box;"
+                            placeholder="••••••••" aria-required="true">
+                        <button type="button" id="togglePassword" class="btn btn-secondary" aria-pressed="false"
+                            style="padding:8px 10px;border-radius:8px;border:0;background:transparent;color:var(--accent-2,#ffb800);font-weight:700;cursor:pointer;">
+                            Show
+                        </button>
+                    </div>
+                </div>
+
+
+
+                <button type="submit" class="btn btn-primary" style="width:100%; padding:12px 14px; border-radius:10px; background: linear-gradient(90deg,#ff6b00,#ffb800); color:#111; font-weight:800; font-size:1rem; border:0; box-shadow:0 10px 30px rgba(255,107,0,0.12); cursor:pointer;">
+                    Login
+                </button>
+            </form>
+
+            <p style="text-align:center;color:var(--muted,#c1c1c1);margin-top:16px;font-size:0.95rem;">
+                Don’t have an account?
+                <a href="{% url 'register' %}" style="color:#ffb800;text-decoration:none;font-weight:700;"> Register</a>
+            </p>
+        </div>
+
+        <!-- subtle footer area inside card for soft border -->
+        <div style="height:14px; background:linear-gradient(180deg, rgba(255,107,0,0.04), transparent);"></div>
+    </div>
+</section>
+
+<!-- Inline small CSS to match the sample look but keep theme colors; placed in template so style.css remains untouched -->
+<style>
+/* Input focus style with theme orange */
+.auth-form input:focus {
+    outline: none;
+    border-color: #ffb800 !important;
+    box-shadow: 0 6px 18px rgba(255,184,0,0.09);
+}
+
+/* Make .qb-card background softly contrast with site background */
+.qb-card { background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)); }
+
+/* Responsive tweaks */
+@media (max-width:420px){
+  .qb-card{ padding:0 12px }
+  .auth-form input{ font-size:0.95rem }
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function(){
+    const toggle = document.getElementById('togglePassword');
+    const pwd = document.getElementById('id_password');
+    if (toggle && pwd) {
+        toggle.addEventListener('click', () => {
+            if (pwd.type === 'password') {
+                pwd.type = 'text';
+                toggle.textContent = 'Hide';
+                toggle.setAttribute('aria-pressed','true');
+            } else {
+                pwd.type = 'password';
+                toggle.textContent = 'Show';
+                toggle.setAttribute('aria-pressed','false');
+            }
+        });
+    }
+
+    // Add small keyboard submit convenience
+    document.querySelectorAll('.auth-form input').forEach(inp => {
+        inp.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                inp.closest('form').querySelector('button[type="submit"]').click();
+            }
+        });
+    });
+});
+</script>
+{% endblock %}
